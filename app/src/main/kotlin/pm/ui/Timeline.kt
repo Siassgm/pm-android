@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import pm.data.Repository
@@ -133,8 +134,8 @@ fun TimelineTab(repo: Repository, nodes: List<Node>) {
     placeAt?.let { at ->
         PlaceDialog(repo, at, zone, onDismiss = { placeAt = null }, onChoose = { n -> placeAt = null; tryPlace(n, at) })
     }
-    selected?.let { e -> EntryDialog(e, titles[e.nodeId] ?: "", zone, repo, onDismiss = { selectedId = null }) }
-    if (showRoutine) RoutineDialog(repo, onDismiss = { showRoutine = false })
+    selected?.let { e -> EntryDialog(e, titles[e.nodeId] ?: "", zone, repo, scope, onDismiss = { selectedId = null }) }
+    if (showRoutine) RoutineDialog(repo, scope, onDismiss = { showRoutine = false })
     confirm?.let { c ->
         AlertDialog(
             onDismissRequest = { confirm = null },
@@ -216,8 +217,7 @@ private fun PlaceDialog(repo: Repository, at: Instant, zone: ZoneId, onDismiss: 
 }
 
 @Composable
-private fun EntryDialog(e: TimelineEntry, title: String, zone: ZoneId, repo: Repository, onDismiss: () -> Unit) {
-    val scope = rememberCoroutineScope()
+private fun EntryDialog(e: TimelineEntry, title: String, zone: ZoneId, repo: Repository, scope: CoroutineScope, onDismiss: () -> Unit) {
     val isRoutine = e.routineId != null
     val done = e.status == EntryStatus.DONE
     AlertDialog(
@@ -256,8 +256,7 @@ private fun EntryDialog(e: TimelineEntry, title: String, zone: ZoneId, repo: Rep
 
 /** Temporary routine form; the weekly grid editor (step 6) replaces it. */
 @Composable
-private fun RoutineDialog(repo: Repository, onDismiss: () -> Unit) {
-    val scope = rememberCoroutineScope()
+private fun RoutineDialog(repo: Repository, scope: CoroutineScope, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var from by remember { mutableStateOf("07:00") }
     var to by remember { mutableStateOf("14:00") }

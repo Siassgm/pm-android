@@ -104,6 +104,8 @@ class Repository(private val db: AppDatabase, private val clock: () -> Instant =
         db.entries().upsert(listOf(e.copy(notify = notify, modified = true, updatedAt = clock()).toEntity()))
     }
 
+    suspend fun deleteEntry(entryId: String) = db.entries().softDelete(listOf(entryId), clock().toEpochMilli())
+
     // ---- routines and generation
     /** Run on app open and from the daily background job. Returns how many entries were created. */
     suspend fun ensureGenerated(): Int = db.withTransaction {
